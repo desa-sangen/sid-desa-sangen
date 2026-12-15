@@ -469,12 +469,28 @@
           </h1>
 
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jenis Surat</label>
-            <select id="suratJenis" onchange="updateSuratPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sidpurple-600">
-              <option value="SURAT KETERANGAN DOMISILI">Surat Keterangan Domisili</option>
-              <option value="SURAT KETERANGAN USAHA (SKU)">Surat Keterangan Usaha (SKU)</option>
-              <option value="SURAT KETERANGAN TIDAK MAMPU (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
-              <option value="SURAT PENGANTAR SKCK">Surat Pengantar SKCK</option>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jenis Surat Keterangan / Pengantar</label>
+            <select id="suratJenis" onchange="onSuratJenisChange()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-sidpurple-600">
+              <optgroup label="Kependudukan & Umum">
+                <option value="SURAT KETERANGAN DOMISILI">1. Surat Keterangan Domisili</option>
+                <option value="SURAT KETERANGAN KEMATIAN">2. Surat Keterangan Kematian</option>
+                <option value="SURAT KETERANGAN KELAHIRAN">3. Surat Keterangan Kelahiran</option>
+                <option value="SURAT KETERANGAN PINDAH PENDUDUK">4. Surat Keterangan Pindah Penduduk</option>
+                <option value="SURAT PENGANTAR KTP / KK">5. Surat Pengantar Permohonan KTP / KK</option>
+                <option value="SURAT KETERANGAN BEDA NAMA / IDENTITAS">6. Surat Keterangan Beda Nama / Identitas</option>
+              </optgroup>
+              <optgroup label="Ekonomi, Sosial & Usaha">
+                <option value="SURAT KETERANGAN USAHA (SKU)">7. Surat Keterangan Usaha (SKU)</option>
+                <option value="SURAT KETERANGAN TIDAK MAMPU (SKTM)">8. Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="SURAT KETERANGAN PENGHASILAN ORANG TUA">9. Surat Keterangan Penghasilan Orang Tua</option>
+              </optgroup>
+              <optgroup label="Kepolisian, Nikah & Perjalanan">
+                <option value="SURAT PENGANTAR SKCK">10. Surat Pengantar Catatan Kepolisian (SKCK)</option>
+                <option value="SURAT KETERANGAN BELUM MENIKAH">11. Surat Keterangan Belum Menikah</option>
+                <option value="SURAT KETERANGAN JANDA / DUDA">12. Surat Keterangan Janda / Duda</option>
+                <option value="SURAT KETERANGAN BEPERGIAN / JALAN">13. Surat Keterangan Bepergian / Jalan</option>
+                <option value="SURAT KETERANGAN KEHILANGAN">14. Surat Keterangan Kehilangan</option>
+              </optgroup>
             </select>
           </div>
 
@@ -535,6 +551,9 @@
             <input id="suratAlamat" oninput="updateSuratPreview()" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" placeholder="Dusun Sangen II RT 009 RW 004, Desa Sangen" />
           </div>
 
+          <!-- Kolom Khusus Dinamis Sesuai Jenis Surat -->
+          <div id="suratDynamicFields" class="hidden bg-sidpurple-50/70 border border-sidpurple-200 rounded-lg p-3 space-y-2.5 text-sm"></div>
+
           <div class="text-sm">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Keperluan / Keterangan Tambahan</label>
             <textarea id="suratKeperluan" oninput="updateSuratPreview()" rows="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">Keperluan administrasi kependudukan dan keperluan lainnya.</textarea>
@@ -573,22 +592,30 @@
             </div>
 
             <!-- Isi Surat -->
-            <div class="text-sm leading-relaxed space-y-4">
-              <p>Yang bertanda tangan di bawah ini <span id="prevJabatanPembuka">Kepala Desa Sangen</span>, Kecamatan Kajoran, Kabupaten Magelang, Provinsi Jawa Tengah, dengan ini menerangkan bahwa:</p>
+            <div class="text-sm leading-relaxed space-y-3.5">
+              <p>Yang bertanda tangan di bawah ini <span id="prevJabatanPembuka">Kepala Desa Sangen</span>, Kecamatan <span id="prevKecPembuka">Kajoran</span>, Kabupaten <span id="prevKabPembuka">Magelang</span>, Provinsi <span id="prevProvPembuka">Jawa Tengah</span>, dengan ini menerangkan bahwa:</p>
 
-              <table class="w-full text-sm my-2">
+              <table class="w-full text-sm my-1">
                 <tbody>
-                  <tr><td class="py-1 w-44">Nama Lengkap</td><td class="w-4">:</td><td id="prevNama" class="font-bold uppercase">-</td></tr>
-                  <tr><td class="py-1">NIK</td><td>:</td><td id="prevNik" class="font-mono">-</td></tr>
-                  <tr><td class="py-1">Tempat, Tanggal Lahir</td><td>:</td><td id="prevTtl">-</td></tr>
-                  <tr><td class="py-1">Jenis Kelamin</td><td>:</td><td id="prevJk">-</td></tr>
-                  <tr><td class="py-1">Agama</td><td>:</td><td id="prevAgama">ISLAM</td></tr>
-                  <tr><td class="py-1">Pekerjaan</td><td>:</td><td id="prevPekerjaan">-</td></tr>
-                  <tr><td class="py-1 align-top">Alamat</td><td class="align-top">:</td><td id="prevAlamat">-</td></tr>
+                  <tr><td class="py-0.5 w-48">Nama Lengkap</td><td class="w-4">:</td><td id="prevNama" class="font-bold uppercase">-</td></tr>
+                  <tr><td class="py-0.5">NIK</td><td>:</td><td id="prevNik" class="font-mono">-</td></tr>
+                  <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td id="prevTtl">-</td></tr>
+                  <tr><td class="py-0.5">Jenis Kelamin</td><td>:</td><td id="prevJk">-</td></tr>
+                  <tr><td class="py-0.5">Agama</td><td>:</td><td id="prevAgama">ISLAM</td></tr>
+                  <tr><td class="py-0.5">Pekerjaan</td><td>:</td><td id="prevPekerjaan">-</td></tr>
+                  <tr><td class="py-0.5 align-top">Alamat</td><td class="align-top">:</td><td id="prevAlamat">-</td></tr>
                 </tbody>
               </table>
 
-              <p>Orang tersebut di atas benar-benar warga penduduk di <strong id="prevNamaDesaIsi">Desa Sangen</strong>, Kecamatan Kajoran, Kabupaten Magelang, dan surat keterangan ini dipergunakan untuk: <strong id="prevKeperluan">Keperluan administrasi kependudukan dan keperluan lainnya.</strong></p>
+              <!-- Detail Tambahan Khusus Surat (Kematian, Kelahiran, Usaha, SKTM, Pindah, dll.) -->
+              <div id="prevExtraDetailWrap" class="hidden space-y-2">
+                <p id="prevExtraIntro" class="font-medium"></p>
+                <table class="w-full text-sm">
+                  <tbody id="prevExtraTableBody"></tbody>
+                </table>
+              </div>
+
+              <p id="prevNarasiPenutup">Orang tersebut di atas benar-benar warga penduduk di <strong>Desa Sangen</strong>, Kecamatan Kajoran, Kabupaten Magelang, dan surat keterangan ini dipergunakan untuk: <strong>Keperluan administrasi kependudukan dan keperluan lainnya.</strong></p>
 
               <p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
             </div>
@@ -1889,15 +1916,215 @@
       return `${Number(parts[2])} ${months[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
     }
 
+    const SURAT_TEMPLATES = {
+      "SURAT KETERANGAN DOMISILI": {
+        kodeKlasifikasi: "470",
+        defaultKeperluan: "Melengkapi persyaratan administrasi kependudukan / perbankan / instansi.",
+        fields: [],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar-benar warga penduduk yang berdomisili di <strong>Desa ${id.namaDesa}</strong>, Kecamatan ${id.kecamatan}, Kabupaten ${id.kabupaten}. Surat keterangan ini diberikan untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN KEMATIAN": {
+        kodeKlasifikasi: "474.3",
+        defaultKeperluan: "Pengurusan Akta Kematian di Disdukcapil / klaim santunan / administrasi ahli waris.",
+        intro: "Telah meninggal dunia pada:",
+        fields: [
+          { key: "hariTglMeninggal", label: "Hari & Tanggal Meninggal", placeholder: "Jumat, 04 Desember 2026" },
+          { key: "jamMeninggal", label: "Pukul / Jam", placeholder: "08.30 WIB" },
+          { key: "tempatMeninggal", label: "Tempat Meninggal", placeholder: "Rumah Duka Dusun Sangen / RSUD" },
+          { key: "sebabMeninggal", label: "Penyebab Kematian", placeholder: "Sakit / Usia Lanjut" },
+          { key: "namaPelapor", label: "Nama Pelapor & Hubungan", placeholder: "Contoh: AHMAD (Anak Kandung)" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar-benar warga <strong>Desa ${id.namaDesa}</strong> yang telah meninggal dunia sebagaimana keterangan di atas. Surat keterangan kematian ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN KELAHIRAN": {
+        kodeKlasifikasi: "474.1",
+        defaultKeperluan: "Pengurusan Akta Kelahiran dan Kartu Keluarga (KK) baru.",
+        intro: "Telah lahir seorang anak:",
+        fields: [
+          { key: "namaBayi", label: "Nama Lengkap Anak / Bayi", placeholder: "Nama bayi" },
+          { key: "jkBayi", label: "Jenis Kelamin Anak", placeholder: "LAKI-LAKI / PEREMPUAN" },
+          { key: "ttlBayi", label: "Hari, Tanggal & Jam Lahir", placeholder: "Jumat, 04 Desember 2026 Pukul 06.15 WIB" },
+          { key: "tempatLahirBayi", label: "Tempat Kelahiran", placeholder: "Puskesmas Kajoran / RSUD Magelang" },
+          { key: "anakKe", label: "Anak Ke-", placeholder: "1 (Pertama)" },
+          { key: "namaIbuBayi", label: "Nama Ibu Kandung", placeholder: "Nama ibu kandung (Pemohon di atas sebagai Ayah/Pelapor)" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Anak tersebut di atas adalah benar anak kandung dari pasangan warga <strong>Desa ${id.namaDesa}</strong>, Kecamatan ${id.kecamatan}, Kabupaten ${id.kabupaten}. Surat keterangan ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN PINDAH PENDUDUK": {
+        kodeKlasifikasi: "475",
+        defaultKeperluan: "Pengurusan Surat Keterangan Pindah Warga Negara Indonesia (SKPWNI).",
+        intro: "Bermaksud mengajukan pindah tempat tinggal ke alamat tujuan:",
+        fields: [
+          { key: "alamatTujuan", label: "Alamat Tujuan Pindah", placeholder: "Desa/Kelurahan, Kecamatan, Kabupaten/Kota, Provinsi" },
+          { key: "alasanPindah", label: "Alasan Pindah", placeholder: "Pekerjaan / Ikut Keluarga / Pendidikan" },
+          { key: "jumlahPengikut", label: "Jumlah Pengikut Pindah", placeholder: "0 (Pindah Sendiri) atau sebutkan nama pengikut" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar warga <strong>Desa ${id.namaDesa}</strong> yang mengajukan permohonan pindah domisili ke alamat tujuan tersebut di atas untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT PENGANTAR KTP / KK": {
+        kodeKlasifikasi: "474",
+        defaultKeperluan: "Perekaman / cetak ulang e-KTP atau pembaruan Kartu Keluarga (KK) di Kecamatan / Disdukcapil.",
+        intro: "Rincian permohonan dokumen kependudukan:",
+        fields: [
+          { key: "jenisDokumen", label: "Jenis Dokumen Diajukan", placeholder: "e-KTP Baru / e-KTP Rusak-Hilang / Perubahan Data KK" },
+          { key: "noKkPemohon", label: "Nomor Kartu Keluarga (KK)", placeholder: "16 digit Nomor KK" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas adalah benar penduduk <strong>Desa ${id.namaDesa}</strong>, Kecamatan ${id.kecamatan}, Kabupaten ${id.kabupaten}, dan diberikan surat pengantar ini untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN BEDA NAMA / IDENTITAS": {
+        kodeKlasifikasi: "470",
+        defaultKeperluan: "Penyesuaian perbedaan penulisan identitas pada dokumen administrasi / perbankan / ijazah / sertifikat.",
+        intro: "Terdapat perbedaan penulisan data identitas sebagai berikut:",
+        fields: [
+          { key: "dataDokumen1", label: "Tertulis pada KTP / KK", placeholder: "Nama / Tanggal Lahir sesuai KTP" },
+          { key: "dataDokumen2", label: "Tertulis pada Dokumen Lain", placeholder: "Nama / Tanggal Lahir pada Ijazah / Buku Nikah / Sertifikat" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Berdasarkan penelitian administrasi desa, kedua identitas yang berbeda penulisan tersebut di atas adalah <strong>satu orang yang sama</strong>, yaitu warga <strong>Desa ${id.namaDesa}</strong>. Surat ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN USAHA (SKU)": {
+        kodeKlasifikasi: "503",
+        defaultKeperluan: "Persyaratan pengajuan kredit usaha (KUR) / perizinan berusaha / administrasi perbankan.",
+        intro: "Benar-benar memiliki dan menjalankan kegiatan usaha sebagai berikut:",
+        fields: [
+          { key: "namaUsaha", label: "Nama / Jenis Usaha", placeholder: "Contoh: Perdagangan Sembako / Pertanian / Jasa" },
+          { key: "alamatUsaha", label: "Lokasi / Alamat Usaha", placeholder: "Dusun Sangen I, Desa Sangen, Kec. Kajoran" },
+          { key: "lamaUsaha", label: "Berdiri Sejak / Lama Usaha", placeholder: "Tahun 2021 (5 Tahun)" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar penduduk <strong>Desa ${id.namaDesa}</strong> yang hingga saat ini masih aktif menjalankan usaha tersebut di atas. Surat keterangan usaha ini diberikan untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN TIDAK MAMPU (SKTM)": {
+        kodeKlasifikasi: "401",
+        defaultKeperluan: "Pengajuan keringanan biaya pendidikan / beasiswa / jaminan kesehatan / bantuan sosial.",
+        intro: "Keterangan kondisi sosial ekonomi keluarga:",
+        fields: [
+          { key: "penghasilan", label: "Rata-rata Penghasilan per Bulan", placeholder: "Rp 1.000.000,-" },
+          { key: "tanggungan", label: "Jumlah Tanggungan Keluarga", placeholder: "3 Orang" },
+          { key: "namaPenerimaManfaat", label: "Nama Anak / Penerima (jika untuk sekolah/RS)", placeholder: "Kosongkan jika untuk pemohon sendiri" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Berdasarkan data dan pengamatan kami, orang tersebut di atas benar warga <strong>Desa ${id.namaDesa}</strong> yang tergolong keluarga kurang mampu / berpenghasilan rendah. Surat keterangan ini diberikan untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN PENGHASILAN ORANG TUA": {
+        kodeKlasifikasi: "401",
+        defaultKeperluan: "Persyaratan pendaftaran sekolah / kuliah / pengajuan beasiswa anak.",
+        intro: "Keterangan penghasilan dan tanggungan anak:",
+        fields: [
+          { key: "nominalPenghasilan", label: "Penghasilan Rata-rata per Bulan", placeholder: "Rp 1.500.000,- (Satu Juta Lima Ratus Ribu Rupiah)" },
+          { key: "namaAnak", label: "Nama Anak / Mahasiswa", placeholder: "Nama lengkap anak" },
+          { key: "sekolahAnak", label: "Asal Sekolah / Perguruan Tinggi", placeholder: "Nama sekolah / kampus" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar orang tua / wali dari anak tersebut dan berdomisili di <strong>Desa ${id.namaDesa}</strong> dengan penghasilan sebagaimana tercantum di atas. Surat ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT PENGANTAR SKCK": {
+        kodeKlasifikasi: "331",
+        defaultKeperluan: "Pengurusan Surat Keterangan Catatan Kepolisian (SKCK) di Polsek Kajoran / Polres Magelang.",
+        fields: [],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar warga penduduk <strong>Desa ${id.namaDesa}</strong>, Kecamatan ${id.kecamatan}, Kabupaten ${id.kabupaten}, berkelakuan baik, tidak pernah tersangkut perkara pidana, dan diberikan pengantar ini untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN BELUM MENIKAH": {
+        kodeKlasifikasi: "474.2",
+        defaultKeperluan: "Persyaratan administrasi pernikahan (N1-N4) / melamar pekerjaan / pendaftaran instansi.",
+        fields: [],
+        buildNarrative: (id, kep) =>
+          `Berdasarkan catatan kependudukan di kantor kami, orang tersebut di atas adalah benar warga <strong>Desa ${id.namaDesa}</strong> yang berstatus <strong>BELUM PERNAH MENIKAH</strong> hingga surat ini diterbitkan. Surat keterangan ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN JANDA / DUDA": {
+        kodeKlasifikasi: "474.2",
+        defaultKeperluan: "Persyaratan administrasi pernikahan / pengurusan pensiun / administrasi hukum.",
+        intro: "Keterangan status perkawinan:",
+        fields: [
+          { key: "statusJandaDuda", label: "Status Saat Ini", placeholder: "JANDA / DUDA (Cerai Mati / Cerai Hidup)" },
+          { key: "namaPasanganLalu", label: "Nama Mantan Suami / Istri (Alm/Almh)", placeholder: "Nama pasangan sebelumnya" },
+          { key: "dasarAkta", label: "Dasar / Tahun Cerai atau Meninggal", placeholder: "Akta Cerai / Surat Kematian Tahun 2024" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar warga <strong>Desa ${id.namaDesa}</strong> yang saat ini berstatus <strong>JANDA / DUDA</strong> dan belum menikah lagi hingga surat ini diterbitkan. Surat keterangan ini dibuat untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN BEPERGIAN / JALAN": {
+        kodeKlasifikasi: "475",
+        defaultKeperluan: "Keterangan bepergian sementara ke luar daerah / luar pulau untuk bekerja atau urusan keluarga.",
+        intro: "Rincian tujuan perjalanan:",
+        fields: [
+          { key: "tujuanJalan", label: "Kota / Provinsi Tujuan", placeholder: "Jakarta / Kalimantan / Luar Pulau" },
+          { key: "lamaPergi", label: "Perkiraan Lama Bepergian", placeholder: "6 Bulan" },
+          { key: "pengikutJalan", label: "Pengikut Perjalanan", placeholder: "Tidak ada (Sendiri)" }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar penduduk <strong>Desa ${id.namaDesa}</strong> yang bermaksud melakukan perjalanan sementara ke tujuan tersebut di atas untuk keperluan: <strong>${kep}</strong>.`
+      },
+      "SURAT KETERANGAN KEHILANGAN": {
+        kodeKlasifikasi: "331",
+        defaultKeperluan: "Pengantar pembuatan Laporan Kehilangan di Kepolisian Sektor (Polsek) Kajoran.",
+        intro: "Telah melaporkan kehilangan barang / dokumen berupa:",
+        fields: [
+          { key: "barangHilang", label: "Barang / Dokumen yang Hilang", placeholder: "Contoh: 1 (satu) buah Kartu ATM / Buku Tabungan / STNK" },
+          { key: "waktuTempatHilang", label: "Perkiraan Waktu & Lokasi Hilang", placeholder: "Sekitar Desa Sangen / Jalan Raya Kajoran pada tanggal ..." }
+        ],
+        buildNarrative: (id, kep) =>
+          `Orang tersebut di atas benar warga <strong>Desa ${id.namaDesa}</strong> yang telah melapor ke Kantor Desa perihal kehilangan barang/dokumen tersebut di atas. Surat keterangan ini diberikan untuk keperluan: <strong>${kep}</strong>.`
+      }
+    };
+
+    function getRomawiMonth(isoDate) {
+      const rom = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+      const m = Number((isoDate || "").split("-")[1]) || (new Date().getMonth() + 1);
+      return rom[m - 1] || "XII";
+    }
+
+    function onSuratJenisChange() {
+      const jenis = document.getElementById("suratJenis").value;
+      const tpl = SURAT_TEMPLATES[jenis] || SURAT_TEMPLATES["SURAT KETERANGAN DOMISILI"];
+
+      // Update nomor surat prefix sesuai kode klasifikasi surat desa
+      const tglVal = document.getElementById("suratTanggal").value || "2026-12-04";
+      const tahun = tglVal.split("-")[0] || "2026";
+      const romawi = getRomawiMonth(tglVal);
+      const urut = String((state.arsip?.length || 0) + 1).padStart(3, "0");
+      document.getElementById("suratNomor").value = `${tpl.kodeKlasifikasi} / ${urut} / DS.SGN / ${romawi} / ${tahun}`;
+
+      // Update default keperluan
+      document.getElementById("suratKeperluan").value = tpl.defaultKeperluan;
+
+      // Render dynamic extra fields
+      const box = document.getElementById("suratDynamicFields");
+      if (tpl.fields && tpl.fields.length > 0) {
+        box.innerHTML = `<div class="text-xs font-bold uppercase text-sidpurple-800 tracking-wide">Detail Khusus: ${jenis}</div>` +
+          tpl.fields.map(f => `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-0.5">${f.label}</label>
+              <input id="dyn_${f.key}" oninput="updateSuratPreview()" type="text" placeholder="${f.placeholder || ""}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm" />
+            </div>
+          `).join("");
+        box.classList.remove("hidden");
+      } else {
+        box.innerHTML = "";
+        box.classList.add("hidden");
+      }
+
+      updateSuratPreview();
+    }
+
     function updateSuratPreview() {
       const id = state.identitas;
+      const jenis = document.getElementById("suratJenis").value;
+      const tpl = SURAT_TEMPLATES[jenis] || SURAT_TEMPLATES["SURAT KETERANGAN DOMISILI"];
+
       document.getElementById("kopPemkab").textContent = `PEMERINTAH KABUPATEN ${String(id.kabupaten || "MAGELANG").toUpperCase()}`;
       document.getElementById("kopKec").textContent = `KECAMATAN ${String(id.kecamatan || "KAJORAN").toUpperCase()}`;
       document.getElementById("kopDesa").textContent = `PEMERINTAH DESA ${String(id.namaDesa || "SANGEN").toUpperCase()}`;
       document.getElementById("kopAlamat").textContent = id.alamatDesa || "-";
       if (id.logoUrl) document.getElementById("kopLogo").src = id.logoUrl;
 
-      document.getElementById("prevJudulSurat").textContent = document.getElementById("suratJenis").value;
+      document.getElementById("prevJudulSurat").textContent = jenis;
       document.getElementById("prevNomorSurat").textContent = document.getElementById("suratNomor").value;
       document.getElementById("prevNama").textContent = document.getElementById("suratNama").value || "-";
       document.getElementById("prevNik").textContent = document.getElementById("suratNik").value || "-";
@@ -1906,8 +2133,29 @@
       document.getElementById("prevAgama").textContent = document.getElementById("suratAgama").value || "ISLAM";
       document.getElementById("prevPekerjaan").textContent = document.getElementById("suratPekerjaan").value || "-";
       document.getElementById("prevAlamat").textContent = document.getElementById("suratAlamat").value || "-";
-      document.getElementById("prevNamaDesaIsi").textContent = `Desa ${id.namaDesa || "Sangen"}`;
-      document.getElementById("prevKeperluan").textContent = document.getElementById("suratKeperluan").value || "-";
+
+      document.getElementById("prevKecPembuka").textContent = id.kecamatan || "Kajoran";
+      document.getElementById("prevKabPembuka").textContent = id.kabupaten || "Magelang";
+      document.getElementById("prevProvPembuka").textContent = id.provinsi || "Jawa Tengah";
+
+      // Extra detail rows for specialized letters (Kematian, Kelahiran, SKU, SKTM, dll.)
+      const extraWrap = document.getElementById("prevExtraDetailWrap");
+      const extraIntro = document.getElementById("prevExtraIntro");
+      const extraBody = document.getElementById("prevExtraTableBody");
+
+      if (tpl.fields && tpl.fields.length > 0) {
+        extraIntro.textContent = tpl.intro || "Dengan keterangan sebagai berikut:";
+        extraBody.innerHTML = tpl.fields.map(f => {
+          const val = (document.getElementById(`dyn_${f.key}`)?.value || "").trim() || "-";
+          return `<tr><td class="py-0.5 w-48">${f.label}</td><td class="w-4">:</td><td class="font-semibold">${val}</td></tr>`;
+        }).join("");
+        extraWrap.classList.remove("hidden");
+      } else {
+        extraWrap.classList.add("hidden");
+      }
+
+      const kep = document.getElementById("suratKeperluan").value || "-";
+      document.getElementById("prevNarasiPenutup").innerHTML = tpl.buildNarrative(id, kep);
 
       const active = state.perangkat.filter(p => p.status !== "Non-Aktif");
       const list = active.length ? active : state.perangkat;
